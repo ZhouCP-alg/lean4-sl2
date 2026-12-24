@@ -1,13 +1,3 @@
-# SL2
+# lean4-sl2
 
-## GitHub configuration
-
-To set up your new GitHub repository, follow these steps:
-
-* Under your repository name, click **Settings**.
-* In the **Actions** section of the sidebar, click "General".
-* Check the box **Allow GitHub Actions to create and approve pull requests**.
-* Click the **Pages** section of the settings sidebar.
-* In the **Source** dropdown menu, select "GitHub Actions".
-
-After following the steps above, you can remove this section from the README file.
+本仓库仅供个人学习使用，记录我在学习 Lean 4 和 Mathlib 过程中的练习与尝试。
