@@ -16,6 +16,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Free disk space for Lean and Mathlib
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+          df -h /
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
+        with:
+          # Keep the Mathlib cache, but avoid archiving a second copy of .lake.
+          use-github-cache: false
       - uses: leanprover-community/docgen-action@v1
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.has_pages

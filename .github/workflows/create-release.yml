@@ -1,6 +1,7 @@
 name: Create Release
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - 'main'
@@ -15,8 +16,29 @@ jobs:
     permissions:
       contents: write
     steps:
-    - name: lean-release-tag action
-      uses: leanprover-community/lean-release-tag@v1
+    - uses: actions/checkout@v7
       with:
-        do-release: true
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        fetch-depth: 0
+    - name: Release Lean toolchain versions
+      env:
+        BEFORE: ${{ github.event.before }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        # A new branch has no previous commit. Manual runs backfill the current version.
+        if [[ -z "$BEFORE" || "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+          commits=$(git log -1 --format=%H -- lean-toolchain)
+        else
+          commits=$(git rev-list --reverse "$BEFORE..HEAD" -- lean-toolchain)
+        fi
+        for commit in $commits; do
+          toolchain=$(git show "$commit:lean-toolchain") || continue
+          [[ "$toolchain" == leanprover/lean4:* ]] || continue
+          version=${toolchain#leanprover/lean4:}
+          if git show-ref --verify --quiet "refs/tags/$version"; then
+            echo "Tag $version already exists"
+            continue
+          fi
+          gh release create "$version" --target "$commit" --title "$version" \
+            --notes "Automated release for Lean version $version"
+          git fetch origin "refs/tags/$version:refs/tags/$version"
+        done
