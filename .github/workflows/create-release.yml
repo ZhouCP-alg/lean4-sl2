@@ -24,9 +24,9 @@ jobs:
         BEFORE: ${{ github.event.before }}
         GH_TOKEN: ${{ github.token }}
       run: |
-        # A new branch has no previous commit. Manual runs backfill the current version.
+        # First pushes and manual releases use the checked-out revision.
         if [[ -z "$BEFORE" || "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
-          commits=$(git log -1 --format=%H -- lean-toolchain)
+          commits=$GITHUB_SHA
         else
           commits=$(git rev-list --reverse "$BEFORE..HEAD" -- lean-toolchain)
         fi
